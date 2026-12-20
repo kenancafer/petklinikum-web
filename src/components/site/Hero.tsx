@@ -4,6 +4,7 @@ import { summarizeWeeklyHours } from '@/lib/hours/hours';
 import type { SiteContent } from '@/lib/content/types';
 import { OpenStatus } from './OpenStatus';
 import { SpecialNotice } from './SpecialNotice';
+import { HeroParticles } from './hero/HeroParticles';
 import styles from './Hero.module.css';
 
 export function Hero({ content }: { content: SiteContent }) {
@@ -34,7 +35,9 @@ export function Hero({ content }: { content: SiteContent }) {
           </div>
           <SpecialNotice special={content.specialHours} />
         </div>
-        <div className={styles.particles} data-slot="particles" aria-hidden="true" />
+        <div className={styles.particles} data-slot="particles" aria-hidden="true">
+          <HeroParticles />
+        </div>
       </div>
     </section>
   );
