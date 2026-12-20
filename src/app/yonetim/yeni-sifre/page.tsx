@@ -11,20 +11,20 @@ export default function YeniSifrePage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    // createBrowserClient (PKCE, detectSessionInUrl) ?code= değerini kendisi değiş tokuş eder;
+    // burada elle ikinci kez değiş tokuş edilmez, yalnızca oturumun oluşması beklenir.
     const supabase = createBrowserSupabase();
-    const code = new URLSearchParams(window.location.search).get('code');
+    const fail = () => setError('Bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin.');
     (async () => {
       try {
-        if (code) {
-          const { error: e } = await supabase.auth.exchangeCodeForSession(code);
-          if (e) throw e;
-          window.history.replaceState(null, '', window.location.pathname);
-        }
+        // getSession, istemcinin başlatma (URL'deki kodu değiş tokuş) adımını bekler.
         const { data } = await supabase.auth.getSession();
-        if (data.session) setReady(true);
-        else setError('Bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin.');
+        if (data.session) {
+          window.history.replaceState(null, '', window.location.pathname);
+          setReady(true);
+        } else fail();
       } catch {
-        setError('Bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin.');
+        fail();
       }
     })();
   }, []);
