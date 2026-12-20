@@ -24,3 +24,15 @@
   .panel-tabs { display: none; }
   .panel-main { padding: 40px 40px 40px; }
 }
+.panel-field label { font-weight: 600; }
+.panel-field textarea, .panel-field select { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #7a3f22; background: #fff; color: #22170f; font: inherit; }
+.panel-field textarea:focus-visible, .panel-field select:focus-visible { outline: 3px solid var(--orange-soft); outline-offset: 2px; }
+.panel-field [aria-invalid="true"] { border-color: #b3290f; }
+.panel-field-error { color: #7a1f0a; font-weight: 600; }
+.panel-hint { color: #7a3f22; font-weight: 500; }
+.panel-warn { background: #fff3d6; color: #5a3b00; border: 1px solid #d99a1b; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-weight: 600; }
+.panel-btn-danger { background: #b3290f; color: #fff; width: auto; }
+.panel-btn-ghost { background: transparent; color: #22170f; border: 1.5px solid #7a3f22; width: auto; }
+.panel-dialog { border: 0; border-radius: 18px; padding: 24px; max-width: 420px; background: #fbf4e4; color: #22170f; }
+.panel-dialog::backdrop { background: rgba(0,0,0,.6); }
+.panel-dialog-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
