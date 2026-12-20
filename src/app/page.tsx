@@ -1,3 +1,4 @@
+import { AnnouncementBar } from '@/components/site/AnnouncementBar';
 import { Contact } from '@/components/site/Contact';
 import { Footer } from '@/components/site/Footer';
 import { Gallery } from '@/components/site/Gallery';
@@ -16,6 +17,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <AnnouncementBar announcements={content.announcements} />
       <Header phoneE164={content.settings.phoneE164} hasGallery={content.gallery.length > 0} />
       <main>
         <Hero content={content} />

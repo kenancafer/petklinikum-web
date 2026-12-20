@@ -1,0 +1,4 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 10px clamp(20px, 5vw, 64px); background: #f28c1b; color: #22170f; font-weight: 600; font-size: 15px; text-align: center; }
+.message { margin: 0; line-height: 1.4; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #22170f; color: #fbf4e4; font-weight: 700; text-decoration: none; }
+.btn:hover { background: #7a3f22; }

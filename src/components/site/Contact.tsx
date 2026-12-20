@@ -1,6 +1,7 @@
 import { MapPin, Phone } from 'lucide-react';
 import { TR_DAY_NAMES } from '@/lib/time/istanbul';
 import type { SiteContent } from '@/lib/content/types';
+import { SpecialNotice } from './SpecialNotice';
 import styles from './Contact.module.css';
 
 export function Contact({ content }: { content: SiteContent }) {
@@ -41,6 +42,7 @@ export function Contact({ content }: { content: SiteContent }) {
             </ul>
           )}
         </div>
+        <div>
         <table className={styles.hours}>
           <caption>Çalışma saatleri</caption>
           <thead className={styles.srOnly}>
@@ -55,6 +57,8 @@ export function Contact({ content }: { content: SiteContent }) {
             ))}
           </tbody>
         </table>
+        <SpecialNotice special={content.specialHours} />
+        </div>
       </div>
     </section>
   );

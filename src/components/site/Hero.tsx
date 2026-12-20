@@ -2,13 +2,14 @@ import { MapPin, Phone } from 'lucide-react';
 import { splitEmphasis } from '@/lib/text/emphasis';
 import { summarizeWeeklyHours } from '@/lib/hours/hours';
 import type { SiteContent } from '@/lib/content/types';
+import { OpenStatus } from './OpenStatus';
+import { SpecialNotice } from './SpecialNotice';
 import styles from './Hero.module.css';
 
 export function Hero({ content }: { content: SiteContent }) {
   const { settings, weeklyHours } = content;
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={styles.announcement} data-slot="announcement" />
       <div className={styles.inner}>
         <div className={styles.copy}>
           <span className={styles.eyebrow}>🐾 Kedi &amp; köpek dostlarımız için</span>
@@ -27,11 +28,11 @@ export function Hero({ content }: { content: SiteContent }) {
             </a>
           </div>
           <div className={styles.meta}>
-            <span data-slot="open-status" />
+            <OpenStatus weekly={weeklyHours} special={content.specialHours} />
             <span>{settings.phoneDisplay}</span>
             <span>{summarizeWeeklyHours(weeklyHours)}</span>
           </div>
-          <div data-slot="special-notice" />
+          <SpecialNotice special={content.specialHours} />
         </div>
         <div className={styles.particles} data-slot="particles" aria-hidden="true" />
       </div>

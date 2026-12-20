@@ -1,5 +1,4 @@
 .hero { position: relative; min-height: 88vh; min-height: 88svh; display: flex; flex-direction: column; overflow: hidden; }
-.announcement:empty { display: none; }
 .inner { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; padding: 0 clamp(20px, 5vw, 64px) 80px; }
 .copy { max-width: 580px; position: relative; z-index: 2; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(242, 140, 27, 0.18); color: var(--orange-soft); font-weight: 600; font-size: 13px; }
