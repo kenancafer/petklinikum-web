@@ -98,8 +98,17 @@ export async function resetContent(): Promise<void> {
   );
 
   const bucket = db.storage.from('gallery');
+  // Kök dosyalar ve yıl klasörleri (<yyyy>/<uuid>.webp) altındaki nesneler.
   const listed = await bucket.list('', { limit: 1000 });
-  const names = (listed.data ?? []).filter((f) => f.id).map((f) => f.name);
+  const names: string[] = [];
+  for (const entry of listed.data ?? []) {
+    if (entry.id) {
+      names.push(entry.name);
+      continue;
+    }
+    const inner = await bucket.list(entry.name, { limit: 1000 });
+    for (const f of inner.data ?? []) if (f.id) names.push(`${entry.name}/${f.name}`);
+  }
   if (names.length) await must(bucket.remove(names), 'galeri kovası boşalt');
 
   await revalidateHome();
