@@ -1,0 +1,2 @@
+.footer { padding: 32px clamp(20px, 5vw, 64px) 40px; color: var(--muted); font-size: 14px; }
+.footer p { margin: 0; }

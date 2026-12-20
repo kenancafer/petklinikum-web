@@ -1,0 +1,40 @@
+import { MapPin, Phone } from 'lucide-react';
+import { splitEmphasis } from '@/lib/text/emphasis';
+import { summarizeWeeklyHours } from '@/lib/hours/hours';
+import type { SiteContent } from '@/lib/content/types';
+import styles from './Hero.module.css';
+
+export function Hero({ content }: { content: SiteContent }) {
+  const { settings, weeklyHours } = content;
+  return (
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.announcement} data-slot="announcement" />
+      <div className={styles.inner}>
+        <div className={styles.copy}>
+          <span className={styles.eyebrow}>🐾 Kedi &amp; köpek dostlarımız için</span>
+          <h1 id="hero-title">
+            {splitEmphasis(settings.heroTitle).map((p, i) => (p.em ? <em key={i}>{p.text}</em> : <span key={i}>{p.text}</span>))}
+          </h1>
+          <p className={styles.lead}>{settings.heroSubtitle}</p>
+          <div className={styles.ctas}>
+            <a className={`${styles.btn} ${styles.call}`} href={`tel:${settings.phoneE164}`}>
+              <Phone aria-hidden="true" size={20} />
+              Hemen Ara
+            </a>
+            <a className={`${styles.btn} ${styles.map}`} href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">
+              <MapPin aria-hidden="true" size={20} />
+              Yol Tarifi Al
+            </a>
+          </div>
+          <div className={styles.meta}>
+            <span data-slot="open-status" />
+            <span>{settings.phoneDisplay}</span>
+            <span>{summarizeWeeklyHours(weeklyHours)}</span>
+          </div>
+          <div data-slot="special-notice" />
+        </div>
+        <div className={styles.particles} data-slot="particles" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}

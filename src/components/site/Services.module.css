@@ -1,0 +1,13 @@
+.section { padding: 90px clamp(20px, 5vw, 64px); }
+.head { margin-bottom: 34px; }
+.head h2 { margin: 10px 0 0; }
+.head h2 em { font-style: italic; font-weight: 500; color: var(--orange); }
+.kicker { color: var(--orange-soft); font-weight: 700; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+.group { margin-top: 34px; }
+.groupName { margin: 0 0 16px; font-size: 24px; font-weight: 600; color: var(--cream-2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.card { padding: 26px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); transition: transform 0.25s, box-shadow 0.25s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
+.icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(242, 140, 27, 0.16); color: var(--orange-soft); margin-bottom: 16px; }
+.card h4 { margin: 0 0 8px; font-family: var(--font-display), Georgia, serif; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; font-variation-settings: "opsz" 36; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
