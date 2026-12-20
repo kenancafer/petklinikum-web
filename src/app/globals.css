@@ -1,0 +1,57 @@
+:root {
+  --bg: #22170f;
+  --fg: #fbf4e4;
+  --muted: rgba(251, 244, 228, 0.72);
+  --orange: #f28c1b;
+  --orange-deep: #e2661a;
+  --orange-soft: #ffb25a;
+  --brown: #7a3f22;
+  --cream-2: #f5e8cc;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Georgia, serif;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(40px, 5.4vw, 72px);
+  font-variation-settings: "opsz" 72;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-variation-settings: "opsz" 72;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+a {
+  color: inherit;
+}
