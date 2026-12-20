@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
 
+// token_hash tek kullanımlıktır. Geliştirme modunda (StrictMode) efekt iki kez çalışır;
+// aynı token için ikinci bir verifyOtp çağrısı yapılmasın diye süren doğrulama paylaşılır.
+const pendingVerifications = new Map<string, Promise<boolean>>();
+
 export default function YeniSifrePage() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,8 +26,14 @@ export default function YeniSifrePage() {
         const params = new URLSearchParams(window.location.search);
         const tokenHash = params.get('token_hash');
         if (tokenHash && params.get('type') === 'recovery') {
-          const { error: otpError } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
-          if (otpError) return fail();
+          let verification = pendingVerifications.get(tokenHash);
+          if (!verification) {
+            verification = supabase.auth
+              .verifyOtp({ type: 'recovery', token_hash: tokenHash })
+              .then(({ error: otpError }) => !otpError);
+            pendingVerifications.set(tokenHash, verification);
+          }
+          if (!(await verification)) return fail();
         }
         // getSession, istemcinin başlatma (URL'deki kodu değiş tokuş) adımını bekler.
         const { data } = await supabase.auth.getSession();
