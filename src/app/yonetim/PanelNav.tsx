@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 import { Building2, Clock, ConciergeBell, Images, Megaphone, LogOut } from 'lucide-react';
 import { signOut } from './giris/actions';
 
@@ -37,7 +38,7 @@ export default function PanelNav() {
   return (
     <>
       <nav className="panel-side" aria-label="Panel menüsü">
-        <p className="panel-brand">Pet Klinikum</p>
+        <p className="panel-brand"><Image src="/brand/logo-amblem.png" alt="" width={36} height={35} />Pet Klinikum</p>
         <Items idPrefix="yan" />
       </nav>
       <nav className="panel-tabs" aria-label="Panel sekmeleri">

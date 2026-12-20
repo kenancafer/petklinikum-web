@@ -1,6 +1,6 @@
 .panel { min-height: 100dvh; display: flex; background: var(--bg); color: var(--fg); }
 .panel-side { display: none; width: 248px; flex-shrink: 0; padding: 28px 16px; border-right: 1px solid rgba(251,244,228,.12); flex-direction: column; gap: 8px; position: sticky; top: 0; height: 100dvh; }
-.panel-brand { font-family: var(--font-display), Georgia, serif; font-size: 1.35rem; margin: 0 12px 20px; color: var(--orange-soft); }
+.panel-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display), Georgia, serif; font-size: 1.35rem; margin: 0 12px 20px; color: var(--orange-soft); }
 .panel-link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--fg); text-decoration: none; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; width: 100%; text-align: left; }
 .panel-link:hover { background: rgba(251,244,228,.08); }
 .panel-link[aria-current="page"] { background: var(--orange); color: #22170f; }
@@ -82,3 +82,4 @@
 .panel-badge-expired { background: #595959; color: #fff; }
 /* Krem yüzeylerde (kart, diyalog, galeri kartı) turuncu-yumuşak halka düşük kontrastlıdır; koyu turuncu ≥3:1 verir. */
 :is(.panel-card, .panel-dialog, .panel-gallery-item) :is(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 3px solid #e2661a; outline-offset: 2px; }
+.panel-auth-logo { display: block; width: 88px; height: auto; margin: 0 auto 8px; }

@@ -7,7 +7,7 @@ export function Header({ phoneE164, hasGallery }: { phoneE164: string; hasGaller
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Ana menü">
         <a className={styles.logo} href="#">
-          <Image src="/logo.svg" alt="" width={38} height={38} priority />
+          <Image src="/brand/logo-amblem.png" alt="" width={48} height={47} priority />
           <span>
             Pet Klinikum
             <small>Veteriner Kliniği</small>

@@ -27,6 +27,8 @@ export function buildVeterinaryJsonLd(content: SiteContent, now: Date, siteUrl: 
     '@type': 'VeterinaryCare',
     name: settings.clinicName,
     url: siteUrl,
+    logo: `${siteUrl}/brand/logo.png`,
+    image: `${siteUrl}/og.jpg`,
     telephone: settings.phoneE164,
     hasMap: settings.mapsUrl,
     address: {
