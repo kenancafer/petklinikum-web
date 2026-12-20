@@ -38,7 +38,7 @@ export default function PanelNav() {
   return (
     <>
       <nav className="panel-side" aria-label="Panel menüsü">
-        <p className="panel-brand"><Image src="/brand/logo-amblem.png" alt="" width={36} height={35} />Pet Klinikum</p>
+        <p className="panel-brand"><Image src="/brand/logo-amblem.png" alt="" width={36} height={36} />Pet Klinikum</p>
         <Items idPrefix="yan" />
       </nav>
       <nav className="panel-tabs" aria-label="Panel sekmeleri">

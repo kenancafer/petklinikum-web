@@ -4,11 +4,13 @@
 import sharp from 'sharp';
 
 const SRC = 'assets/logo-kaynak.webp';
+// Menü ve simgeler için yazısız amblem (beyaz zeminli).
+const MARK_SRC = 'assets/amblem-kaynak.webp';
 const BG = '#22170f';
 const CREAM = '#fbf4e4';
 
-async function transparentLogo() {
-  const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+async function transparentLogo(src = SRC) {
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
   const minCh = (i) => Math.min(data[i], data[i + 1], data[i + 2]);
   const LIGHT = 200; // bu değerin üstündeki açık pikseller zemin sayılır
@@ -35,14 +37,7 @@ async function transparentLogo() {
 
 const full = await sharp(await transparentLogo()).trim().png().toBuffer();
 const meta = await sharp(full).metadata();
-// Amblem: yazıların üstündeki daire + artı (yazı bloğu görselin alt ~%22'si).
-// "Veteriner" yazısının üst ucu dairenin alt hizasına girdiği için sol alt köşe ayrıca silinir.
-const markH = Math.round(meta.height * 0.78);
-const eraser = Buffer.from(`<svg width="${meta.width}" height="${markH}"><rect width="${meta.width}" height="${markH}" fill="#fff"/><rect x="0" y="${Math.round(markH * 0.9)}" width="${Math.round(meta.width * 0.42)}" height="${markH}" fill="#000"/></svg>`);
-const mask = await sharp(eraser).extractChannel(0).toColourspace('b-w').png().toBuffer();
-const mark = await sharp(await sharp(full).extract({ left: 0, top: 0, width: meta.width, height: markH }).png().toBuffer())
-  .composite([{ input: await sharp(mask).toColourspace('b-w').joinChannel(mask).png().toBuffer(), blend: 'dest-in' }])
-  .png().toBuffer().then((b) => sharp(b).trim().png().toBuffer());
+const mark = await sharp(await transparentLogo(MARK_SRC)).trim().png().toBuffer();
 
 await sharp(full).resize({ width: 640 }).png({ palette: true, quality: 90, compressionLevel: 9 }).toFile('public/brand/logo.png');
 await sharp(mark).resize({ width: 192 }).png({ palette: true, quality: 90, compressionLevel: 9 }).toFile('public/brand/logo-amblem.png');
