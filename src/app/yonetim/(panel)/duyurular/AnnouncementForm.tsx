@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useCallback, useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/panel/ConfirmDialog';
 import { Field } from '@/components/panel/Field';
 import { FormMessage } from '@/components/panel/FormMessage';
@@ -27,7 +27,7 @@ function fmt(local: string): string {
   return `${d} ${TR_MONTH_NAMES[m - 1]} ${y} ${time}`;
 }
 
-function AnnouncementForm({ row, onDone }: { row: AnnouncementRow | null; onDone: (r: ActionResult) => void }) {
+function AnnouncementForm({ row, onDone, onCancel }: { row: AnnouncementRow | null; onDone: (r: ActionResult) => void; onCancel: () => void }) {
   const [state, action] = useActionState(row ? updateAnnouncement : createAnnouncement, null);
   useEffect(() => {
     if (state?.ok) onDone(state);
@@ -53,7 +53,7 @@ function AnnouncementForm({ row, onDone }: { row: AnnouncementRow | null; onDone
       />
       <div className="panel-actions">
         <SubmitButton>{row ? 'Güncelle' : 'Ekle'}</SubmitButton>
-        {row && <button type="button" className="panel-btn panel-btn-ghost" onClick={() => onDone({ ok: true, message: '' })}>Vazgeç</button>}
+        {row && <button type="button" className="panel-btn panel-btn-ghost" onClick={onCancel}>Vazgeç</button>}
       </div>
     </form>
   );
@@ -66,14 +66,16 @@ export function AnnouncementManager({ rows }: { rows: AnnouncementRow[] }) {
   useEffect(() => {
     if (delState) setNotice(delState);
   }, [delState]);
-  const done = (r: ActionResult) => {
+  // Kararlı kimlik: çocuktaki efekt yalnızca yeni bir sonuç geldiğinde çalışır (eski sonuç yeniden yazılmaz).
+  const done = useCallback((r: ActionResult) => {
     setEditing(null);
-    if (r.message) setNotice(r);
-  };
+    setNotice(r);
+  }, []);
+  const cancel = useCallback(() => setEditing(null), []);
   return (
     <>
       <FormMessage state={notice} />
-      <AnnouncementForm key={editing?.id ?? 'new'} row={editing} onDone={done} />
+      <AnnouncementForm key={editing?.id ?? 'new'} row={editing} onDone={done} onCancel={cancel} />
       <h2>Kayıtlı duyurular</h2>
       {rows.length === 0 ? (
         <p>Henüz duyuru yok.</p>

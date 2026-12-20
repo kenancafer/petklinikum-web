@@ -45,6 +45,7 @@ export function panelAction<S extends z.ZodTypeAny>(
       warning = res?.warning;
     } catch (err) {
       unstable_rethrow(err);
+      if (err instanceof InvalidInput) return { ok: false, message: err.message, values };
       console.error('[panelAction]', err);
       return { ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.', values };
     }

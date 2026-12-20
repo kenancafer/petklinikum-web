@@ -1,14 +1,28 @@
 'use server';
 
+import { unstable_rethrow } from 'next/navigation';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { findOverlaps } from '@/lib/announcements/announcements';
 import type { Announcement } from '@/lib/content/types';
-import { panelAction } from '@/lib/panel/action';
+import { InvalidInput, panelAction } from '@/lib/panel/action';
 import { announcementSchema, announcementUpdateSchema, deleteAnnouncementSchema } from '@/lib/validation/announcements';
 
 const OVERLAP_WARNING = 'Bu tarihlerde başka bir duyuru da var; sitede başlangıcı en yeni olan gösterilir.';
 
 type Candidate = { id: string; startsAt: string; endsAt: string };
+
+const NOT_FOUND = 'Duyuru bulunamadı. Sayfayı yenileyin.';
+
+/** Kayıt yazıldıktan sonra çalışır: burada hata olsa da kayıt başarılıdır, tekrar denemeye gerek yoktur. */
+async function safeOverlapWarning(db: SupabaseClient, candidate: Candidate): Promise<{ warning?: string }> {
+  try {
+    return await overlapWarning(db, candidate);
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error('[announcements] çakışma kontrolü', err);
+    return { warning: 'Kaydedildi ama çakışma kontrol edilemedi.' };
+  }
+}
 
 /** Kaydı engellemez; çakışma varsa uyarı metni döner. */
 async function overlapWarning(db: SupabaseClient, candidate: Candidate): Promise<{ warning?: string }> {
@@ -28,19 +42,22 @@ export const createAnnouncement = panelAction(announcementSchema, async (d, db) 
     .select('id')
     .single();
   if (error) throw error;
-  return overlapWarning(db, { id: data.id, startsAt: d.startsAt, endsAt: d.endsAt });
+  return safeOverlapWarning(db, { id: data.id, startsAt: d.startsAt, endsAt: d.endsAt });
 });
 
 export const updateAnnouncement = panelAction(announcementUpdateSchema, async (d, db) => {
-  const { error } = await db
+  const { data, error } = await db
     .from('announcements')
     .update({ message: d.message, button_label: d.buttonLabel, button_url: d.buttonUrl, starts_at: d.startsAt, ends_at: d.endsAt })
-    .eq('id', d.id);
+    .eq('id', d.id)
+    .select('id');
   if (error) throw error;
-  return overlapWarning(db, { id: d.id, startsAt: d.startsAt, endsAt: d.endsAt });
+  if (!data || data.length === 0) throw new InvalidInput(NOT_FOUND);
+  return safeOverlapWarning(db, { id: d.id, startsAt: d.startsAt, endsAt: d.endsAt });
 });
 
 export const deleteAnnouncement = panelAction(deleteAnnouncementSchema, async ({ id }, db) => {
-  const { error } = await db.from('announcements').delete().eq('id', id);
+  const { data, error } = await db.from('announcements').delete().eq('id', id).select('id');
   if (error) throw error;
+  if (!data || data.length === 0) throw new InvalidInput(NOT_FOUND);
 });

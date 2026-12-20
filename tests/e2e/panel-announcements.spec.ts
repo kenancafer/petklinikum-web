@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
 import { resetContent } from '../fixtures/db';
 import { ADMIN_STATE } from './global-setup';
@@ -67,4 +68,31 @@ test('duyuru düzenlenir ve silinir', async ({ page }) => {
   await page.getByRole('button', { name: 'Sil' }).click();
   await page.getByRole('button', { name: 'Evet, sil' }).click();
   await expect(page.getByText('Düzenlenmiş duyuru')).toHaveCount(0);
+});
+
+async function createOne(page: Page, message: string) {
+  await page.goto('/yonetim/duyurular');
+  await fill(page, { message, start: '2027-06-15T00:00', end: '2027-06-19T00:00' });
+  await page.getByRole('button', { name: 'Ekle' }).click();
+  await expect(page.getByText('Kaydedildi.', { exact: false })).toBeVisible();
+}
+
+test('oluşturduktan sonra silince görünen mesaj silme sonucudur', async ({ page }) => {
+  await createOne(page, 'Silinecek duyuru');
+  await page.getByRole('button', { name: 'Sil' }).click();
+  await page.getByRole('button', { name: 'Evet, sil' }).click();
+  await expect(page.getByText('Silinecek duyuru')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveCount(1);
+  await expect(page.getByText('Kaydedildi.', { exact: false })).toBeVisible();
+});
+
+test('başarısız silme hata gösterir, eski "Kaydedildi." kalmaz', async ({ page }) => {
+  await createOne(page, 'Başkası silecek');
+  // Satır, panel açıkken başka yerden silinir.
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  await db.from('announcements').delete().eq('message', 'Başkası silecek');
+  await page.getByRole('button', { name: 'Sil' }).click();
+  await page.getByRole('button', { name: 'Evet, sil' }).click();
+  await expect(page.getByText('Duyuru bulunamadı. Sayfayı yenileyin.')).toBeVisible();
+  await expect(page.getByText('Kaydedildi.', { exact: false })).toHaveCount(0);
 });
