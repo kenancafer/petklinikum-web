@@ -7,17 +7,20 @@ import { Hero } from '@/components/site/Hero';
 import { Services } from '@/components/site/Services';
 import { getSiteContent } from '@/lib/content/getSiteContent';
 import { buildVeterinaryJsonLd } from '@/lib/seo/jsonLd';
+import { selectActiveAnnouncement } from '@/lib/announcements/announcements';
 import { siteUrl } from '@/lib/siteUrl';
 
 export const revalidate = 86400;
 
 export default async function Home() {
   const content = await getSiteContent();
-  const jsonLd = JSON.stringify(buildVeterinaryJsonLd(content, new Date(), siteUrl())).replace(/</g, '\\u003c');
+  const now = new Date();
+  const initialAnnouncement = selectActiveAnnouncement(now, content.announcements);
+  const jsonLd = JSON.stringify(buildVeterinaryJsonLd(content, now, siteUrl())).replace(/</g, '\\u003c');
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <AnnouncementBar announcements={content.announcements} />
+      <AnnouncementBar announcements={content.announcements} initial={initialAnnouncement} />
       <Header phoneE164={content.settings.phoneE164} hasGallery={content.gallery.length > 0} />
       <main>
         <Hero content={content} />

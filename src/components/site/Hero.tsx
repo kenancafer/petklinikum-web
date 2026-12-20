@@ -13,7 +13,9 @@ export function Hero({ content }: { content: SiteContent }) {
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.inner}>
         <div className={styles.copy}>
-          <span className={styles.eyebrow}>🐾 Kedi &amp; köpek dostlarımız için</span>
+          <span className={styles.eyebrow}>
+            <span aria-hidden="true">🐾</span> Kedi &amp; köpek dostlarımız için
+          </span>
           <h1 id="hero-title">
             {splitEmphasis(settings.heroTitle).map((p, i) => (p.em ? <em key={i}>{p.text}</em> : <span key={i}>{p.text}</span>))}
           </h1>

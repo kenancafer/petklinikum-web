@@ -6,9 +6,13 @@ import type { Announcement } from '@/lib/content/types';
 import { useClockValue } from './useClockValue';
 import styles from './AnnouncementBar.module.css';
 
-export function AnnouncementBar({ announcements }: { announcements: Announcement[] }) {
+/**
+ * `initial`: sayfa üretilirken (sunucuda) aktif olan duyuru. İlk boyamada çubuk yerinde durur,
+ * böylece hidrasyondan sonra içerik aşağı itilmez; istemci saati aktif değilse çubuğu gizler/değiştirir.
+ */
+export function AnnouncementBar({ announcements, initial = null }: { announcements: Announcement[]; initial?: Announcement | null }) {
   const compute = useCallback((now: Date) => selectActiveAnnouncement(now, announcements), [announcements]);
-  const active = useClockValue(compute);
+  const active = useClockValue(compute, initial);
   if (!active) return null;
   const external = !!active.buttonUrl && /^https:/i.test(active.buttonUrl);
   return (
