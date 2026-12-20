@@ -36,3 +36,6 @@ export function findOverlaps(list: Announcement[], candidate: Pick<Announcement,
 export function pruneForEmbed(now: Date, list: Announcement[]): Announcement[] {
   return list.filter((a) => ms(a.endsAt) > now.getTime());
 }
+
+// Ön yüzde buton linki için savunma katmanı: yalnızca https:// ya da tel: ile başlayan bağlantılar.
+export const hasSafeButtonScheme = (url: string | null): url is string => !!url && /^(https:\/\/|tel:)/i.test(url);

@@ -76,3 +76,7 @@
 .panel-gallery-item .panel-btn { min-height: 44px; padding: 0 14px; }
 .panel-gallery-bar { display: flex; align-items: center; gap: 10px; }
 .panel-upload-list { margin-bottom: 16px; }
+.panel-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; border: 1.5px solid transparent; }
+.panel-badge-live { background: #f28c1b; color: #22170f; }
+.panel-badge-planned { background: #f5e8cc; color: #22170f; border-color: #7a3f22; }
+.panel-badge-expired { background: #595959; color: #fff; }

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Announcement } from '@/lib/content/types';
-import { announcementStatus, findOverlaps, pruneForEmbed, selectActiveAnnouncement } from '@/lib/announcements/announcements';
+import { announcementStatus, findOverlaps, hasSafeButtonScheme, pruneForEmbed, selectActiveAnnouncement } from '@/lib/announcements/announcements';
 
 const A = (id: string, s: string, e: string): Announcement => ({ id, message: id, buttonLabel: null, buttonUrl: null, startsAt: s, endsAt: e, createdAt: s });
 const a1 = A('a1', '2027-06-01T00:00:00+03:00', '2027-06-30T00:00:00+03:00');
@@ -17,3 +17,5 @@ it('çakışma kendini saymaz', () => {
   expect(findOverlaps([a1], { id: 'n', startsAt: '2027-06-30T00:00:00+03:00', endsAt: '2027-07-05T00:00:00+03:00' })).toEqual([]);
 });
 it('gömme için geçmişi ayıklar', () => expect(pruneForEmbed(new Date('2027-06-25T00:00:00+03:00'), [a1, a2]).map(x => x.id)).toEqual(['a1']));
+it.each([['https://a.com', true], ['HTTPS://a.com', true], ['tel:+905428386283', true], ['javascript:alert(1)', false], ['http://a.com', false], ['', false], [null, false]])(
+  'buton linki şeması %s → %s', (u, ok) => expect(hasSafeButtonScheme(u)).toBe(ok));
