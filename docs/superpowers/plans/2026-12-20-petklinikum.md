@@ -61,7 +61,7 @@ deploy/{nginx-petklinikum.conf,petklinikum.service,SUNUCU-KURULUMU.md} · script
 
 ---
 
-### Görev 1: Proje iskeleti ve araçlar
+### Task 1 (Görev 1): Proje iskeleti ve araçlar
 
 **Dosyalar:**
 - Oluştur: `package.json`, `next.config.ts`, `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `.env.example`, `.gitignore`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx` (geçici), `tests/unit/smoke.test.ts`
@@ -78,7 +78,7 @@ deploy/{nginx-petklinikum.conf,petklinikum.service,SUNUCU-KURULUMU.md} · script
 
 ---
 
-### Görev 2: Veritabanı şeması, RLS, depolama ve başlangıç verisi
+### Task 2 (Görev 2): Veritabanı şeması, RLS, depolama ve başlangıç verisi
 
 **Dosyalar:**
 - Oluştur: `supabase/config.toml` (`npx supabase init`), `supabase/migrations/0001_schema.sql`, `supabase/migrations/0002_rls_storage.sql`, `supabase/seed.sql`, `src/lib/content/types.ts`, `tests/integration/rls.test.ts`
@@ -142,7 +142,7 @@ it('seed: 7 gün saat, 3 grup, 11 hizmet', async () => {
 
 ---
 
-### Görev 3: Saat dilimi ve çalışma saati mantığı
+### Task 3 (Görev 3): Saat dilimi ve çalışma saati mantığı
 
 **Dosyalar:**
 - Oluştur: `src/lib/time/istanbul.ts`, `src/lib/hours/hours.ts`, `tests/unit/hours.test.ts`
@@ -217,7 +217,7 @@ it('özel gün bildirimi biçimleri', () => {
 
 ---
 
-### Görev 4: Duyuru mantığı
+### Task 4 (Görev 4): Duyuru mantığı
 
 **Dosyalar:**
 - Oluştur: `src/lib/announcements/announcements.ts`, `tests/unit/announcements.test.ts`
@@ -258,7 +258,7 @@ it('gömme için geçmişi ayıklar', () => expect(pruneForEmbed(new Date('2027-
 
 ---
 
-### Görev 5: İçerik okuma ve JSON-LD
+### Task 5 (Görev 5): İçerik okuma ve JSON-LD
 
 **Dosyalar:**
 - Oluştur: `src/lib/supabase/public.ts`, `src/lib/content/getSiteContent.ts`, `src/lib/seo/jsonLd.ts`, `tests/fixtures/supabaseFake.ts`, `tests/fixtures/seedContent.ts`, `tests/unit/getSiteContent.test.ts`, `tests/unit/jsonLd.test.ts`
@@ -308,7 +308,7 @@ it('JSON-LD', () => {
 
 ---
 
-### Görev 6: Ana sayfanın statik bölümleri ve galeri görüntüleyici
+### Task 6 (Görev 6): Ana sayfanın statik bölümleri ve galeri görüntüleyici
 
 **Dosyalar:**
 - Oluştur: `src/lib/text/emphasis.ts`, `src/components/icons.ts`, `src/components/site/{Header,Hero,Services,Gallery,GalleryLightbox,Contact,Footer}.tsx` (+ eş adlı `.module.css`), `public/logo.svg`, `public/og.jpg`, `src/app/robots.ts`, `src/app/sitemap.ts`, `tests/unit/emphasis.test.ts`, `tests/fixtures/db.ts`, `tests/e2e/home.spec.ts`
@@ -372,7 +372,7 @@ test('robots paneli engeller', async ({ request }) => expect(await (await reques
 
 ---
 
-### Görev 7: Zamana bağlı istemci bileşenleri
+### Task 7 (Görev 7): Zamana bağlı istemci bileşenleri
 
 **Dosyalar:**
 - Oluştur: `src/components/site/AnnouncementBar.tsx`, `src/components/site/OpenStatus.tsx`, `src/components/site/SpecialNotice.tsx`, `tests/e2e/time.spec.ts`
@@ -414,7 +414,7 @@ test('yaklaşan bayram bildirimi', async ({ page }) => {
 
 ---
 
-### Görev 8: Three.js parçacık ilk ekranı
+### Task 8 (Görev 8): Three.js parçacık ilk ekranı
 
 **Dosyalar:**
 - Oluştur: `src/components/site/hero/shapes.ts`, `src/components/site/hero/particleScene.ts`, `src/components/site/hero/HeroParticles.tsx`, `src/components/site/hero/PawFallback.tsx`, `tests/unit/shapes.test.ts`, `tests/e2e/hero.spec.ts`
@@ -471,7 +471,7 @@ test('masaüstünde canvas oluşur', async ({ page }) => {
 
 ---
 
-### Görev 9: Panel kimlik doğrulaması ve iskelet
+### Task 9 (Görev 9): Panel kimlik doğrulaması ve iskelet
 
 **Dosyalar:**
 - Oluştur: `src/lib/supabase/server.ts`, `src/lib/supabase/browser.ts`, `src/lib/auth.ts`, `middleware.ts`, `src/app/yonetim/layout.tsx`, `src/app/yonetim/page.tsx`, `src/app/yonetim/PanelNav.tsx`, `src/app/yonetim/giris/{page.tsx,actions.ts}`, `src/app/yonetim/sifre-sifirla/page.tsx`, `src/app/yonetim/yeni-sifre/page.tsx`, `tests/e2e/global-setup.ts`, `tests/e2e/auth.spec.ts`
@@ -513,7 +513,7 @@ test('kayıt kapalı', async () => {
 
 ---
 
-### Görev 10: Ortak panel kalıbı (kaydet → doğrula → yaz → yenile)
+### Task 10 (Görev 10): Ortak panel kalıbı (kaydet → doğrula → yaz → yenile)
 
 **Dosyalar:**
 - Oluştur: `src/lib/panel/action.ts`, `src/components/panel/{Field,SubmitButton,FormMessage,ConfirmDialog}.tsx`, `tests/unit/panelAction.test.ts`
@@ -539,7 +539,7 @@ export function panelAction<S extends z.ZodTypeAny>(schema: S, write: (data: z.i
 
 ---
 
-### Görev 11: Genel Bilgiler, Çalışma Saatleri ve Özel Günler ekranları
+### Task 11 (Görev 11): Genel Bilgiler, Çalışma Saatleri ve Özel Günler ekranları
 
 **Dosyalar:**
 - Oluştur: `src/lib/validation/settings.ts`, `src/lib/validation/hours.ts`, `src/app/yonetim/genel/{page.tsx,actions.ts}`, `src/app/yonetim/saatler/{page.tsx,actions.ts,SpecialHoursList.tsx}`, `tests/unit/validation-settings-hours.test.ts`, `tests/e2e/panel-settings.spec.ts`
@@ -576,7 +576,7 @@ test('hatalı saat aralığı reddedilir', async ({ page }) => {
 
 ---
 
-### Görev 12: Hizmetler ekranı
+### Task 12 (Görev 12): Hizmetler ekranı
 
 **Dosyalar:**
 - Oluştur: `src/lib/validation/services.ts`, `src/app/yonetim/hizmetler/{page.tsx,actions.ts,ServiceList.tsx,ServiceForm.tsx,IconPicker.tsx}`, `tests/unit/validation-services.test.ts`, `tests/e2e/panel-services.spec.ts`
@@ -598,7 +598,7 @@ test('hatalı saat aralığı reddedilir', async ({ page }) => {
 
 ---
 
-### Görev 13: Galeri ekranı
+### Task 13 (Görev 13): Galeri ekranı
 
 **Dosyalar:**
 - Oluştur: `src/lib/panel/imageUpload.ts`, `src/app/yonetim/galeri/{page.tsx,actions.ts,GalleryManager.tsx}`, `tests/unit/imageUpload.test.ts`, `tests/e2e/panel-gallery.spec.ts`, `tests/fixtures/{buyuk.jpg,belge.pdf}` (`buyuk.jpg` 4000×3000)
@@ -649,7 +649,7 @@ test('silme storage nesnesini de siler', async ({ page }) => { /* yükle, sil + 
 
 ---
 
-### Görev 14: Duyurular ekranı
+### Task 14 (Görev 14): Duyurular ekranı
 
 **Dosyalar:**
 - Oluştur: `src/lib/validation/announcements.ts`, `src/app/yonetim/duyurular/{page.tsx,actions.ts,AnnouncementForm.tsx}`, `tests/unit/validation-announcements.test.ts`, `tests/e2e/panel-announcements.spec.ts`
@@ -687,7 +687,7 @@ test('çakışma uyarısı', async ({ page }) => { /* iki çakışan duyuru → 
 
 ---
 
-### Görev 15: CI, canlı tutma, VPS yayın altyapısı
+### Task 15 (Görev 15): CI, canlı tutma, VPS yayın altyapısı
 
 **Dosyalar:**
 - Oluştur: `.github/workflows/ci.yml`, `.github/workflows/keepalive.yml`, `.github/workflows/deploy.yml`, `deploy/petklinikum.service`, `deploy/nginx-petklinikum.conf`, `deploy/SUNUCU-KURULUMU.md`, `scripts/smoke-standalone.mjs`
