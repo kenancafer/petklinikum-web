@@ -8,28 +8,34 @@ import { createServerSupabase } from '@/lib/supabase/server';
 
 export type ActionResult =
   | { ok: true; message: string; warning?: string }
-  | { ok: false; message: string; fieldErrors?: Record<string, string> };
+  | { ok: false; message: string; fieldErrors?: Record<string, string>; values?: Record<string, string> };
 
 /**
  * Ortak kaydetme kalıbı: oturum → doğrulama → yazma → yenileme.
  * Sunucu eylemleri her yerden POST ile erişilebilir olduğu için oturum denetimi burada yapılır.
+ *
+ * Kural: React 19 form tamamlanınca kontrolsüz alanları sıfırlar. Hata durumunda dönen `values`
+ * girilen metinleri taşır; formlar `defaultValue={state?.values?.x ?? initial.x}` vermelidir.
  */
 export function panelAction<S extends z.ZodTypeAny>(
   schema: S,
+  /** supabase-js hata fırlatmaz; write içinde `if (error) throw error` yapın. */
   write: (data: z.infer<S>, db: SupabaseClient) => Promise<{ warning?: string } | void>,
 ): (prev: ActionResult | null, fd: FormData) => Promise<ActionResult> {
   return async (_prev, fd) => {
     await requireUser(); // oturum yoksa yönlendirme fırlatır; yutulmaz
 
     const raw = Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith('$ACTION_')));
+    const values: Record<string, string> = {};
+    for (const [k, v] of Object.entries(raw)) if (typeof v === 'string') values[k] = v;
     const parsed = schema.safeParse(raw);
     if (!parsed.success) {
       const fieldErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
-        const key = issue.path.join('.');
-        if (key && !(key in fieldErrors)) fieldErrors[key] = issue.message;
+        const k = issue.path.join('.') || '_form';
+        if (!(k in fieldErrors)) fieldErrors[k] = issue.message;
       }
-      return { ok: false, message: 'Lütfen işaretli alanları düzeltin.', fieldErrors };
+      return { ok: false, message: 'Lütfen işaretli alanları düzeltin.', fieldErrors, values };
     }
 
     let warning: string | undefined;
@@ -37,11 +43,17 @@ export function panelAction<S extends z.ZodTypeAny>(
       const db = await createServerSupabase();
       const res = await write(parsed.data, db);
       warning = res?.warning;
-      revalidatePath('/');
     } catch (err) {
       unstable_rethrow(err);
       console.error('[panelAction]', err);
-      return { ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.' };
+      return { ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.', values };
+    }
+    try {
+      revalidatePath('/');
+    } catch (err) {
+      unstable_rethrow(err);
+      console.error('[panelAction] revalidate', err);
+      warning = [warning, 'Kaydedildi ama sitenin yenilenmesi gecikebilir.'].filter(Boolean).join(' ');
     }
     return { ok: true, message: 'Kaydedildi. Değişiklik birkaç saniye içinde sitede.', ...(warning ? { warning } : {}) };
   };

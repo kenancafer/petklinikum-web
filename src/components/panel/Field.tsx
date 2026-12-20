@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 
-type Common = { name: string; label: string; error?: string; hint?: string };
+/** Hata sonrası değerleri korumak için `defaultValue={state?.values?.x ?? initial.x}` verin. */
+type Common = { name: string; label: string; error?: string; hint?: string; defaultValue?: string | number };
 type Props =
   | (Common & { as?: 'input' } & Omit<InputHTMLAttributes<HTMLInputElement>, 'name'>)
   | (Common & { as: 'textarea' } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'name'>)

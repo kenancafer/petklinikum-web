@@ -18,7 +18,7 @@ const fd = (o: Record<string, string>) => {
 
 beforeEach(() => {
   requireUser.mockReset().mockResolvedValue({ id: 'u1' });
-  revalidatePath.mockReset();
+  revalidatePath.mockReset().mockImplementation(() => {});
 });
 
 describe('panelAction', () => {
@@ -41,13 +41,42 @@ describe('panelAction', () => {
     const r = await panelAction(schema.strict(), write)(null, fd({ title: '', $ACTION_ID_x: '1' }));
     expect(write).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(r).toEqual({ ok: false, message: 'Lütfen işaretli alanları düzeltin.', fieldErrors: { title: 'Başlık gerekli.' } });
+    expect(r).toEqual({ ok: false, message: 'Lütfen işaretli alanları düzeltin.', fieldErrors: { title: 'Başlık gerekli.' }, values: { title: '' } });
+  });
+
+  it('doğrulama hatasında values döner ($ACTION_ ve File hariç)', async () => {
+    const f = fd({ title: '', note: 'x', $ACTION_ID_x: '1' });
+    f.append('file', new File(['a'], 'a.txt'));
+    const r = await panelAction(schema.passthrough(), vi.fn())(null, f);
+    expect(r).toMatchObject({ ok: false, values: { title: '', note: 'x' } });
+    expect(Object.keys((r as { values: object }).values)).toEqual(['title', 'note']);
+  });
+
+  it('DB hatasında values döner', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await panelAction(schema, async () => { throw new Error('db'); })(null, fd({ title: 'A' }));
+    expect(r).toMatchObject({ ok: false, values: { title: 'A' } });
+    spy.mockRestore();
+  });
+
+  it('revalidatePath hatası: ok + uyarı', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    revalidatePath.mockImplementation(() => { throw new Error('rv'); });
+    const r = await panelAction(schema, async () => {})(null, fd({ title: 'A' }));
+    expect(r).toMatchObject({ ok: true, warning: 'Kaydedildi ama sitenin yenilenmesi gecikebilir.' });
+    spy.mockRestore();
+  });
+
+  it('kök zod hatası fieldErrors._form altına girer', async () => {
+    const s = z.object({ a: z.string() }).refine(() => false, 'Genel hata.');
+    const r = await panelAction(s, vi.fn())(null, fd({ a: 'x' }));
+    expect(r).toMatchObject({ ok: false, fieldErrors: { _form: 'Genel hata.' } });
   });
 
   it('write hata fırlatırsa genel hata mesajı', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const r = await panelAction(schema, async () => { throw new Error('db'); })(null, fd({ title: 'A' }));
-    expect(r).toEqual({ ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.' });
+    expect(r).toEqual({ ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.', values: { title: 'A' } });
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
