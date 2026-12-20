@@ -47,3 +47,22 @@
 .panel-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .panel-list-item { display: flex; flex-direction: column; gap: 10px; border: 1.5px solid rgba(122,63,34,.35); border-radius: 14px; padding: 14px; }
 .panel-field input[type="time"], .panel-field input[type="date"] { min-width: 0; }
+.panel-icons { border: 1.5px solid rgba(122,63,34,.35); border-radius: 14px; padding: 12px 14px 14px; margin: 0 0 16px; min-width: 0; }
+.panel-icons legend { font-weight: 700; padding: 0 6px; }
+.panel-icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.panel-icon-option { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 6px; border: 1.5px solid rgba(122,63,34,.35); border-radius: 12px; font-size: .8rem; font-weight: 600; text-align: center; cursor: pointer; background: #fff; }
+.panel-icon-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.panel-icon-option:has(input:checked) { background: var(--orange); border-color: #7a3f22; color: #22170f; }
+.panel-icon-option:has(input:focus-visible) { outline: 3px solid #e2661a; outline-offset: 2px; }
+.panel-service-group h3 { margin: 20px 0 10px; font-size: 1.05rem; color: #7a3f22; }
+.panel-service-main { display: flex; gap: 12px; align-items: flex-start; }
+.panel-service-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.panel-service-text strong { display: flex; align-items: center; gap: 6px; }
+.panel-handle { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid #7a3f22; background: transparent; color: #22170f; cursor: grab; touch-action: none; }
+.panel-handle:focus-visible, .panel-switch:focus-visible, .panel-icon-option:focus-within { outline: 3px solid #e2661a; outline-offset: 2px; }
+.panel-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 8px; border-radius: 999px; border: 1.5px solid #7a3f22; background: transparent; color: #22170f; font: inherit; font-weight: 700; cursor: pointer; }
+.panel-switch-knob { width: 40px; height: 24px; border-radius: 999px; background: #bba58a; position: relative; transition: background .15s; }
+.panel-switch-knob::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.panel-switch[aria-checked="true"] .panel-switch-knob { background: #2f7a1f; }
+.panel-switch[aria-checked="true"] .panel-switch-knob::after { transform: translateX(16px); }
+@media (prefers-reduced-motion: reduce) { .panel-switch-knob, .panel-switch-knob::after { transition: none; } }

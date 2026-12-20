@@ -48,13 +48,42 @@ export function panelAction<S extends z.ZodTypeAny>(
       console.error('[panelAction]', err);
       return { ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.', values };
     }
-    try {
-      revalidatePath('/');
-    } catch (err) {
-      unstable_rethrow(err);
-      console.error('[panelAction] revalidate', err);
-      warning = [warning, 'Kaydedildi ama sitenin yenilenmesi gecikebilir.'].filter(Boolean).join(' ');
-    }
-    return { ok: true, message: 'Kaydedildi. Değişiklik birkaç saniye içinde sitede.', ...(warning ? { warning } : {}) };
+    return finishWrite(warning);
   };
+}
+
+/** Yazmadan sonra ana sayfayı yeniler ve başarı sonucunu üretir (panelAction ve panelCall ortak kullanır). */
+function finishWrite(warning: string | undefined): ActionResult {
+  try {
+    revalidatePath('/');
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error('[panelAction] revalidate', err);
+    warning = [warning, 'Kaydedildi ama sitenin yenilenmesi gecikebilir.'].filter(Boolean).join(' ');
+  }
+  return { ok: true, message: 'Kaydedildi. Değişiklik birkaç saniye içinde sitede.', ...(warning ? { warning } : {}) };
+}
+
+/**
+ * FormData almayan eylemler (düz argümanlı) için aynı kalıp: oturum → yazma → yenileme.
+ * Argüman doğrulaması `write` içinde zod ile yapılır; geçersiz argüman için `InvalidInput` fırlatın.
+ */
+export class InvalidInput extends Error {}
+
+export async function panelCall(
+  write: (db: SupabaseClient) => Promise<{ warning?: string } | void>,
+): Promise<ActionResult> {
+  await requireUser();
+  let warning: string | undefined;
+  try {
+    const db = await createServerSupabase();
+    const res = await write(db);
+    warning = res?.warning;
+  } catch (err) {
+    unstable_rethrow(err);
+    if (err instanceof InvalidInput) return { ok: false, message: err.message };
+    console.error('[panelCall]', err);
+    return { ok: false, message: 'Kaydedilemedi. Lütfen tekrar deneyin.' };
+  }
+  return finishWrite(warning);
 }
