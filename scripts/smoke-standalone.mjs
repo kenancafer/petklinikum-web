@@ -44,10 +44,12 @@ async function main() {
   const stop = () => {
     if (!exited) child.kill();
   };
-  process.on('SIGINT', () => {
-    stop();
-    process.exit(130);
-  });
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.on(sig, () => {
+      stop();
+      process.exit(sig === 'SIGINT' ? 130 : 143);
+    });
+  }
 
   try {
     const url = `http://127.0.0.1:${PORT}/`;
@@ -56,7 +58,7 @@ async function main() {
     while (Date.now() < deadline) {
       if (exited) return fail(`sunucu erken kapandı.\n${log}`);
       try {
-        res = await fetch(url);
+        res = await fetch(url, { signal: AbortSignal.timeout(5000) });
         break;
       } catch {
         await new Promise((r) => setTimeout(r, 300));

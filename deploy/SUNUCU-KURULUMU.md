@@ -229,7 +229,7 @@ GitHub'da depo → **Settings → Secrets and variables → Actions → New repo
 | --- | --- |
 | `DEPLOY_SSH_KEY` | `petklinikum_deploy` dosyasının **tüm** içeriği (`-----BEGIN ...` satırından `-----END ...` satırına kadar) |
 | `DEPLOY_HOST` | Sunucu IP'si ya da alan adı |
-| `DEPLOY_KNOWN_HOSTS` | *(Önerilir)* Sunucu parmak izi. Kendi bilgisayarınızda: `ssh-keyscan -t ed25519 SUNUCU_IP` çıktısının tamamı. Eklenmezse yayın yine çalışır ama sunucu kimliği doğrulanmaz (uyarı görürsünüz). |
+| `DEPLOY_KNOWN_HOSTS` | *(Önerilir)* Sunucu parmak izi. Kendi bilgisayarınızda: `ssh-keyscan -t ed25519 <DEPLOY_HOST değeri>` çıktısının tamamı — `DEPLOY_HOST` sırrına yazdığınızın **birebir aynısını** kullanın (IP ya da alan adı). Çıktıdaki parmak izini, VPS konsolunda (hosting paneli) `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` ile karşılaştırarak doğrulayın. Eklenmezse yayın yine çalışır ama sunucu kimliği doğrulanmaz (uyarı görürsünüz). |
 | `SITE_HOST` | `<alan-adı>` (https:// **olmadan**) — sağlık kontrolü için |
 | `NEXT_PUBLIC_SITE_URL` | `https://<alan-adı>` |
 | `NEXT_PUBLIC_SUPABASE_URL` | 9. adımdaki Project URL |
@@ -283,3 +283,5 @@ sudo systemctl restart petklinikum
 **Sertifika yenilenmiyor:** `sudo certbot renew --dry-run` ile hatayı görün; 80. port açık ve DNS doğru olmalıdır.
 
 **Panelden fotoğraf yüklenmiyor (413):** Nginx'te `client_max_body_size 30m;` satırının durduğundan emin olun (`sudo nginx -T | grep client_max`).
+
+**Zamanlanmış keepalive çalışmıyor:** GitHub, depoda 60 gün hiç etkinlik olmazsa zamanlanmış iş akışlarını kendiliğinden devre dışı bırakır. GitHub → Actions → keepalive → "Enable workflow" ile yeniden açın (ya da "Run workflow" ile elle çalıştırın). Ücretsiz Supabase projeleri 7 gün istek almazsa duraklatılır; bu olursa Supabase Dashboard'dan "Restore project" deyin.

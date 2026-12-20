@@ -17,9 +17,14 @@ concurrency:
 jobs:
   deploy:
     # Otomatik yayın yalnızca main'deki başarılı CI sonrası; elle başlatma her zaman izinli.
+    # Fork PR'larının (head_branch'i "main" olsa bile) üretime çıkmasını engeller.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -29,6 +34,7 @@ jobs:
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       SITE_HOST: ${{ secrets.SITE_HOST }}
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +79,7 @@ jobs:
       - name: Sunucuya gönder ve sürümü değiştir
         run: |
           SSH_OPTS=(-i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -o "$SSH_HOSTKEY_OPT" -o ConnectTimeout=15)
-          REL="/srv/petklinikum/releases/${RELEASE_SHA}"
+          REL="/srv/petklinikum/releases/${RELEASE_SHA}-${RELEASE_ID}"
           ssh "${SSH_OPTS[@]}" "deploy@${DEPLOY_HOST}" bash -s -- "$REL" <<'REMOTE'
           set -e
           mkdir -p "$1"
@@ -86,7 +92,16 @@ jobs:
           if [ -L current ]; then readlink -f current > .previous; else : > .previous; fi
           ln -sfn "$1" current.new
           mv -T current.new current
-          sudo systemctl restart petklinikum
+          if ! sudo systemctl restart petklinikum; then
+            echo "Yeniden başlatma başarısız; önceki sürüme dönülüyor."
+            PREV="$(cat .previous)"
+            if [ -n "$PREV" ] && [ -d "$PREV" ]; then
+              ln -sfn "$PREV" current.new
+              mv -T current.new current
+              sudo systemctl restart petklinikum || true
+            fi
+            exit 1
+          fi
           REMOTE
 
       - name: Sağlık kontrolü (başarısızsa geri al)
