@@ -26,29 +26,33 @@ export const createService = panelAction(serviceSchema, async (d, db) => {
 
 export const updateService = panelAction(serviceSchema, async (d, db) => {
   if (!d.id) throw new Error('Hizmet kimliği eksik.');
-  const { data: current, error: readError } = await db.from('services').select('group_id').eq('id', d.id).single();
+  const { data: current, error: readError } = await db.from('services').select('group_id').eq('id', d.id).maybeSingle();
   if (readError) throw readError;
+  if (!current) throw new InvalidInput('Hizmet bulunamadı. Sayfayı yenileyin.');
   const row: Record<string, unknown> = {
     title: d.title, description: d.description, icon: d.icon, group_id: d.groupId, updated_at: new Date().toISOString(),
   };
   // Başka bir gruba taşınan hizmet o grubun sonuna gider.
   if (current.group_id !== d.groupId) row.sort_order = await nextSortOrder(db, d.groupId);
-  const { error } = await db.from('services').update(row).eq('id', d.id);
+  const { data, error } = await db.from('services').update(row).eq('id', d.id).select('id');
   if (error) throw error;
+  if (!data?.length) throw new InvalidInput('Hizmet bulunamadı. Sayfayı yenileyin.');
 });
 
 export const deleteService = panelAction(deleteServiceSchema, async ({ id }, db) => {
-  const { error } = await db.from('services').delete().eq('id', id);
+  const { data, error } = await db.from('services').delete().eq('id', id).select('id');
   if (error) throw error;
+  if (!data?.length) throw new InvalidInput('Hizmet bulunamadı. Sayfayı yenileyin.');
 });
 
 export async function setServiceVisibility(id: string, visible: boolean): Promise<ActionResult> {
   return panelCall(async (db) => {
     const p = visibilitySchema.safeParse({ id, visible });
     if (!p.success) throw new InvalidInput('Geçersiz istek.');
-    const { error } = await db
-      .from('services').update({ is_visible: p.data.visible, updated_at: new Date().toISOString() }).eq('id', p.data.id);
+    const { data, error } = await db
+      .from('services').update({ is_visible: p.data.visible, updated_at: new Date().toISOString() }).eq('id', p.data.id).select('id');
     if (error) throw error;
+    if (!data?.length) throw new InvalidInput('Hizmet bulunamadı. Sayfayı yenileyin.');
   });
 }
 

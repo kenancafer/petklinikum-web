@@ -201,6 +201,11 @@ sudo deluser deploy sudo
    - Servis hesabınızda `<alan-adı>` alan adını ekleyip doğrulayın. Servisin verdiği **SPF** ve **DKIM** (bazen DMARC) kayıtlarını alan adınızın DNS yönetimine **TXT/CNAME** olarak ekleyin.
    - Dashboard → **Authentication → Emails → SMTP Settings** (ya da *Project Settings → Authentication*): *Enable custom SMTP* açın; sunucu, port, kullanıcı adı ve şifreyi servisten alıp girin.
    - **Gönderen adresi:** `noreply@<alan-adı>`, gönderen adı: `Pet Klinikum`.
+   - **Şifre sıfırlama e-posta şablonu (zorunlu):** Dashboard → **Authentication → Emails → Templates → Reset Password**. Şablondaki bağlantıyı aşağıdaki satırla değiştirin:
+     ```html
+     <a href="{{ .SiteURL }}/yonetim/yeni-sifre?token_hash={{ .TokenHash }}&type=recovery">Yeni şifre belirle</a>
+     ```
+     Neden: varsayılan bağlantı (PKCE) yalnızca "şifremi unuttum" isteğinin yapıldığı tarayıcıda çalışır; e-posta telefonda, istek bilgisayarda açılırsa "Bağlantı geçersiz" görünür. `token_hash` bağlantısı her tarayıcıda çalışır. Panel her iki biçimi de destekler.
    - Test: panelde "Şifremi unuttum" ile kendinize e-posta gönderin.
 8. Aşağıdaki değerleri not edin (GitHub sırları için, 11. adım): Dashboard → **Project Settings → API**:
    - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`

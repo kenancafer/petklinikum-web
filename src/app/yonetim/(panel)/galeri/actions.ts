@@ -42,8 +42,9 @@ export async function updateAltText(id: string, altText: string): Promise<Action
     const a = altSchema.safeParse(altText);
     if (!i.success) throw new InvalidInput('Geçersiz istek.');
     if (!a.success) throw new InvalidInput(a.error.issues[0].message);
-    const { error } = await db.from('gallery_images').update({ alt_text: a.data }).eq('id', i.data);
+    const { data, error } = await db.from('gallery_images').update({ alt_text: a.data }).eq('id', i.data).select('id');
     if (error) throw error;
+    if (!data?.length) throw new InvalidInput('Fotoğraf bulunamadı. Sayfayı yenileyin.');
   });
 }
 
@@ -55,10 +56,12 @@ export async function deleteImage(id: string): Promise<ActionResult> {
       .from('gallery_images').select('storage_path').eq('id', i.data).maybeSingle();
     if (readError) throw readError;
     if (!row) throw new InvalidInput('Fotoğraf bulunamadı. Sayfayı yenileyin.');
-    const removed = await db.storage.from('gallery').remove([row.storage_path as string]);
-    if (removed.error) throw removed.error;
-    const { error } = await db.from('gallery_images').delete().eq('id', i.data);
+    // Önce satır silinir (site artık göstermez); depolama nesnesi sonra. Nesne silinemezse yalnızca yetim dosya kalır.
+    const { data: deleted, error } = await db.from('gallery_images').delete().eq('id', i.data).select('id');
     if (error) throw error;
+    if (!deleted?.length) throw new InvalidInput('Fotoğraf bulunamadı. Sayfayı yenileyin.');
+    const removed = await db.storage.from('gallery').remove([row.storage_path as string]);
+    if (removed.error) console.error('[deleteImage] depolama nesnesi silinemedi', removed.error);
   });
 }
 

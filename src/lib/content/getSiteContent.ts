@@ -15,7 +15,9 @@ async function load(client: SupabaseClient, table: string, order?: string[]): Pr
   let q: any = client.from(table).select('*');
   for (const col of order ?? []) q = q.order(col, { ascending: true });
   const { data, error } = await q;
-  if (error || !Array.isArray(data)) throw new Error(`İçerik yüklenemedi: ${table}`);
+  if (error || !Array.isArray(data)) {
+    throw new Error(`İçerik yüklenemedi: ${table}${error ? ` (${error.message})` : ''}`, error ? { cause: error } : undefined);
+  }
   return data as Row[];
 }
 

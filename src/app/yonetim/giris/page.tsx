@@ -12,7 +12,7 @@ export default function GirisPage() {
         <h1>Yönetim Paneli</h1>
         {state?.error && <p role="alert" className="panel-alert">{state.error}</p>}
         <label className="panel-field">E-posta
-          <input name="email" type="email" autoComplete="username" required />
+          <input name="email" type="email" autoComplete="username" required defaultValue={state?.email ?? ''} />
         </label>
         <label className="panel-field">Şifre
           <input name="password" type="password" autoComplete="current-password" required />

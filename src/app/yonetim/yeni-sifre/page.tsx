@@ -11,12 +11,20 @@ export default function YeniSifrePage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    // createBrowserClient (PKCE, detectSessionInUrl) ?code= değerini kendisi değiş tokuş eder;
-    // burada elle ikinci kez değiş tokuş edilmez, yalnızca oturumun oluşması beklenir.
+    // İki bağlantı biçimi desteklenir:
+    //  - ?code=…  (PKCE): createBrowserClient (detectSessionInUrl) kendisi değiş tokuş eder; burada yalnızca oturum beklenir.
+    //  - ?token_hash=…&type=recovery: e-posta şablonu token_hash akışını kullanır; tarayıcıdan bağımsız çalışır
+    //    (bağlantı başka tarayıcıda açılsa da), bu yüzden verifyOtp ile doğrulanır.
     const supabase = createBrowserSupabase();
     const fail = () => setError('Bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin.');
     (async () => {
       try {
+        const params = new URLSearchParams(window.location.search);
+        const tokenHash = params.get('token_hash');
+        if (tokenHash && params.get('type') === 'recovery') {
+          const { error: otpError } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
+          if (otpError) return fail();
+        }
         // getSession, istemcinin başlatma (URL'deki kodu değiş tokuş) adımını bekler.
         const { data } = await supabase.auth.getSession();
         if (data.session) {

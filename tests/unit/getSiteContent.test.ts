@@ -9,6 +9,7 @@ describe('getSiteContent', () => {
   it('sorgu hatası derlemeyi kırar', async () => {
     const failing = fakeClient({ ...seedRows, services: { data: null, error: { message: 'paused' } } });
     await expect(getSiteContent(failing)).rejects.toThrow('İçerik yüklenemedi: services');
+    await expect(getSiteContent(failing)).rejects.toMatchObject({ message: expect.stringContaining('paused'), cause: { message: 'paused' } });
   });
   it('site_settings satırı yoksa kırılır', async () => {
     await expect(getSiteContent(fakeClient({ ...seedRows, site_settings: { data: [], error: null } }))).rejects.toThrow('İçerik yüklenemedi: site_settings');

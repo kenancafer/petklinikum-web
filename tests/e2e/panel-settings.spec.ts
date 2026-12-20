@@ -59,6 +59,28 @@ test('özel gün silinir', async ({ page }) => {
   await expect(page.getByText('Silinecek gün')).toHaveCount(0);
 });
 
+test('özel gün düzenlenince "Kaydedildi" onayı görünür', async ({ page }) => {
+  await addSpecialHour({ startDate: '2027-07-01', endDate: '2027-07-02', note: 'Eski not' });
+  await page.goto('/yonetim/saatler');
+  await page.getByRole('button', { name: 'Düzenle' }).click();
+  await page.getByLabel('Not').fill('Yeni not');
+  await page.getByRole('button', { name: 'Güncelle' }).click();
+  await expect(page.getByText('Kaydedildi.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Yeni not')).toBeVisible();
+});
+
+test('başka yerde silinmiş özel gün düzenlenirse "bulunamadı" denir', async ({ page }) => {
+  await addSpecialHour({ startDate: '2027-07-01', endDate: '2027-07-02', note: 'Hayalet gün' });
+  await page.goto('/yonetim/saatler');
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await db.from('special_hours').delete().eq('note', 'Hayalet gün');
+  await page.getByRole('button', { name: 'Sil' }).click();
+  await page.getByRole('button', { name: 'Evet, sil' }).click();
+  await expect(page.getByText('Özel gün bulunamadı. Sayfayı yenileyin.')).toBeVisible();
+});
+
 test('hatalı saat aralığı reddedilir', async ({ page }) => {
   await page.goto('/yonetim/saatler');
   await page.getByLabel('Pazartesi açılış').fill('22:00');

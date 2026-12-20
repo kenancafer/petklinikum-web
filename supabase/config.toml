@@ -2,7 +2,7 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "scratch-2026-12-20-4e1234"
+project_id = "petklinikum"
 
 [api]
 enabled = true
@@ -243,6 +243,11 @@ otp_expiry = 3600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
+
+# Şifre sıfırlama e-postası token_hash akışını kullanır (bağlantı başka tarayıcıda açılsa da çalışır).
+[auth.email.template.recovery]
+subject = "Pet Klinikum şifre sıfırlama"
+content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

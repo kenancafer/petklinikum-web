@@ -80,3 +80,5 @@
 .panel-badge-live { background: #f28c1b; color: #22170f; }
 .panel-badge-planned { background: #f5e8cc; color: #22170f; border-color: #7a3f22; }
 .panel-badge-expired { background: #595959; color: #fff; }
+/* Krem yüzeylerde (kart, diyalog, galeri kartı) turuncu-yumuşak halka düşük kontrastlıdır; koyu turuncu ≥3:1 verir. */
+:is(.panel-card, .panel-dialog, .panel-gallery-item) :is(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 3px solid #e2661a; outline-offset: 2px; }

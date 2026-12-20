@@ -12,6 +12,8 @@ test('hatalı şifre Türkçe hata', async ({ page }) => {
   await page.getByLabel('Şifre').fill('yanlis-sifre');
   await page.getByRole('button', { name: 'Giriş Yap' }).click();
   await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveText('E-posta veya şifre hatalı.');
+  await expect(page.getByLabel('E-posta')).toHaveValue(process.env.TEST_ADMIN_EMAIL!);
+  await expect(page.getByLabel('Şifre')).toHaveValue('');
 });
 
 test('başarılı giriş ve çıkış', async ({ page }) => {

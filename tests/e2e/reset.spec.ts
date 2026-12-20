@@ -15,7 +15,7 @@ async function resetLink(to: string): Promise<string> {
     const id = list.messages?.[0]?.ID;
     if (id) {
       const msg = await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json();
-      const m = /href="([^"]*\/auth\/v1\/verify[^"]*)"/.exec(msg.HTML ?? '');
+      const m = /href="([^"]*\/yonetim\/yeni-sifre\?token_hash=[^"]*)"/.exec(msg.HTML ?? '');
       if (m) return m[1].replace(/&amp;/g, '&');
     }
     await new Promise((r) => setTimeout(r, 500));
