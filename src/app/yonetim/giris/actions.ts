@@ -27,7 +27,8 @@ export async function signIn(
 
 export async function signOut(): Promise<void> {
   const supabase = await createServerSupabase();
-  await supabase.auth.signOut();
+  // Yalnızca bu cihazın oturumu kapanır; diğer cihazlardaki (ve test) oturumlar etkilenmez.
+  await supabase.auth.signOut({ scope: 'local' });
   redirect('/yonetim/giris');
 }
 

@@ -7,7 +7,7 @@ import { signOut } from './giris/actions';
 
 const ITEMS = [
   { href: '/yonetim/genel', label: 'Genel Bilgiler', Icon: Building2 },
-  { href: '/yonetim/calisma-saatleri', label: 'Çalışma Saatleri', Icon: Clock },
+  { href: '/yonetim/saatler', label: 'Çalışma Saatleri', Icon: Clock },
   { href: '/yonetim/hizmetler', label: 'Hizmetler', Icon: ConciergeBell },
   { href: '/yonetim/galeri', label: 'Galeri', Icon: Images },
   { href: '/yonetim/duyurular', label: 'Duyurular', Icon: Megaphone },
