@@ -1,0 +1,133 @@
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Otomatik yayın yalnızca main'deki başarılı CI sonrası; elle başlatma her zaman izinli.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      SITE_HOST: ${{ secrets.SITE_HOST }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Üretim derlemesi
+        run: npm run build
+
+      - name: Sürümü paketle
+        run: |
+          rm -rf release
+          cp -r .next/standalone release
+          mkdir -p release/.next
+          cp -r .next/static release/.next/static
+          if [ -d public ]; then cp -r public release/public; fi
+
+      - name: SSH hazırla
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            echo "SSH_HOSTKEY_OPT=StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+          else
+            echo "::warning::DEPLOY_KNOWN_HOSTS tanımlı değil; sunucu parmak izi ilk bağlantıda kabul ediliyor. Güvenlik için bu sırrı ekleyin."
+            ssh-keyscan -T 10 "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null
+            echo "SSH_HOSTKEY_OPT=StrictHostKeyChecking=accept-new" >> "$GITHUB_ENV"
+          fi
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Sunucuya gönder ve sürümü değiştir
+        run: |
+          SSH_OPTS=(-i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -o "$SSH_HOSTKEY_OPT" -o ConnectTimeout=15)
+          REL="/srv/petklinikum/releases/${RELEASE_SHA}"
+          ssh "${SSH_OPTS[@]}" "deploy@${DEPLOY_HOST}" bash -s -- "$REL" <<'REMOTE'
+          set -e
+          mkdir -p "$1"
+          REMOTE
+          rsync -az --delete -e "ssh ${SSH_OPTS[*]}" release/ "deploy@${DEPLOY_HOST}:${REL}/"
+          # Önceki sürümü geri dönüş için kaydet, sonra atomik olarak yenisine geç.
+          ssh "${SSH_OPTS[@]}" "deploy@${DEPLOY_HOST}" bash -s -- "$REL" <<'REMOTE'
+          set -e
+          cd /srv/petklinikum
+          if [ -L current ]; then readlink -f current > .previous; else : > .previous; fi
+          ln -sfn "$1" current.new
+          mv -T current.new current
+          sudo systemctl restart petklinikum
+          REMOTE
+
+      - name: Sağlık kontrolü (başarısızsa geri al)
+        run: |
+          SSH_OPTS=(-i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -o "$SSH_HOSTKEY_OPT" -o ConnectTimeout=15)
+          ok=0
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            sleep 5
+            if curl -fsS -o /dev/null "https://${SITE_HOST}/"; then ok=1; break; fi
+          done
+          if [ "$ok" = "1" ]; then
+            echo "Sağlık kontrolü başarılı."
+            exit 0
+          fi
+          echo "::error::Sağlık kontrolü başarısız; önceki sürüme dönülüyor."
+          ssh "${SSH_OPTS[@]}" "deploy@${DEPLOY_HOST}" bash -s <<'REMOTE'
+          set -e
+          cd /srv/petklinikum
+          PREV="$(cat .previous 2>/dev/null || true)"
+          if [ -n "$PREV" ] && [ -d "$PREV" ]; then
+            ln -sfn "$PREV" current.new
+            mv -T current.new current
+            sudo systemctl restart petklinikum
+            echo "Geri alındı: $PREV"
+          else
+            echo "Geri dönülecek önceki sürüm yok."
+          fi
+          REMOTE
+          exit 1
+
+      - name: Eski sürümleri temizle (son 5 kalır)
+        run: |
+          SSH_OPTS=(-i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -o "$SSH_HOSTKEY_OPT" -o ConnectTimeout=15)
+          ssh "${SSH_OPTS[@]}" "deploy@${DEPLOY_HOST}" bash -s <<'REMOTE'
+          cd /srv/petklinikum/releases
+          CUR="$(basename "$(readlink -f ../current)")"
+          ls -1t | tail -n +6 | while read -r d; do
+            [ "$d" = "$CUR" ] || rm -rf -- "$d"
+          done
+          REMOTE
+
+      - name: SSH anahtarını sil
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

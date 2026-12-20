@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Tip denetimi
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+
+      - name: Yerel Supabase'i başlat
+        run: supabase start
+
+      - name: Ortam dosyalarını yaz (yalnızca yerel test değerleri)
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          set -a
+          . "$RUNNER_TEMP/supabase.env"
+          set +a
+          ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          E2E_SECRET="$(openssl rand -hex 16)"
+          echo "::add-mask::$ADMIN_PASSWORD"
+          echo "::add-mask::$E2E_SECRET"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "E2E=1"
+            echo "E2E_TEST_SECRET=$E2E_SECRET"
+            echo "TEST_ADMIN_EMAIL=ci-yonetici@example.com"
+            echo "TEST_ADMIN_PASSWORD=$ADMIN_PASSWORD"
+          } > .env.local
+          {
+            echo "API_URL=$API_URL"
+            echo "ANON_KEY=$ANON_KEY"
+            echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "TEST_ADMIN_EMAIL=ci-yonetici@example.com"
+            echo "TEST_ADMIN_PASSWORD=$ADMIN_PASSWORD"
+          } > .env.test.local
+
+      - name: Birim testleri
+        run: npm test
+
+      - name: Entegrasyon testleri
+        run: npm run test:int
+
+      - name: Playwright tarayıcısını kur
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E testleri
+        env:
+          E2E: '1'
+        run: npm run test:e2e
+
+      - name: Playwright raporunu yükle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Üretim derlemesi
+        run: npm run build
+
+      - name: Standalone duman testi
+        run: node scripts/smoke-standalone.mjs
+
+      - name: Supabase'i durdur
+        if: always()
+        run: supabase stop --no-backup

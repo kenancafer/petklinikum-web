@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { createServerSupabase } from '@/lib/supabase/server';
+import { siteUrl } from '@/lib/siteUrl';
 
 export async function signIn(
   _prev: { error?: string } | null,
@@ -40,7 +41,7 @@ export async function requestPasswordReset(
   if (!email) return { error: 'E-posta adresini yazın.' };
   try {
     const supabase = await createServerSupabase();
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    const site = siteUrl();
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${site}/yonetim/yeni-sifre` });
     if (error && (error.status === undefined || error.status >= 500)) {
       return { error: 'Bağlantı kurulamadı. Lütfen tekrar deneyin.' };

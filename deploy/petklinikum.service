@@ -1,0 +1,19 @@
+[Unit]
+Description=Pet Klinikum web sitesi (Next.js standalone)
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/srv/petklinikum/current
+Environment=PORT=3000 HOSTNAME=127.0.0.1 NODE_ENV=production
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+# Güvenlik sertleştirmesi
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
